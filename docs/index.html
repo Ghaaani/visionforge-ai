@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>VisionForge</title>
+    <meta
+      name="description"
+      content="Scene detection in your browser · No uploads"
+    />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 40 40">
+            <rect width="40" height="40" rx="12" fill="var(--accent)" />
+            <g
+              stroke="var(--contrast,#fff)"
+              fill="none"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M8 10l12 21 12-21M15 10l5 9 5-9" />
+            </g>
+          </svg>
+          VisionForge
+        </div>
+        <div class="actions">
+          <span class="badge">Local analysis</span
+          ><a href="https://github.com/Ghaaani/visionforge-ai">GitHub ↗</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="hero row">
+        <div>
+          <div class="eyebrow">Scene review</div>
+          <h1 id="name">Design notes</h1>
+          <p>Find visual changes and assemble a timestamped storyboard.</p>
+        </div>
+        <div class="actions">
+          <button id="example">Sample clip</button
+          ><button id="load">＋ Open video</button
+          ><input type="file" accept="video/*" id="file" hidden />
+        </div>
+      </div>
+      <div class="grid">
+        <div class="stack">
+          <div class="card player">
+            <video controls playsinline muted id="v" preload="auto"></video>
+            <div class="controls">
+              <div class="timeline" id="timeline"></div>
+              <div class="row">
+                <span id="info" class="muted"></span
+                ><button id="mark">＋ Capture frame</button>
+              </div>
+            </div>
+          </div>
+          <section class="card">
+            <div class="row">
+              <label class="grow"
+                >Minimum visual change · <output id="val">18</output>%<input
+                  id="threshold"
+                  type="range"
+                  min="4"
+                  max="60"
+                  value="18" /></label
+              ><button class="primary" id="analyze">Scan scenes</button>
+            </div>
+            <progress
+              hidden
+              id="progress"
+              max="100"
+              aria-label="Scan"
+            ></progress>
+            <p class="small" id="hint" role="status">
+              Scan replaces the list. The clip stays on this device.
+            </p>
+          </section>
+        </div>
+        <section class="card">
+          <div class="row">
+            <h2>Storyboard</h2>
+            <span id="count" class="badge"></span>
+          </div>
+          <p class="small noprint">
+            Select a frame to jump to it. Edit the labels before export.
+          </p>
+          <div id="scenes"></div>
+          <div class="actions mt noprint">
+            <button id="print">Print / PDF</button
+            ><button id="json">↓ JSON</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span>Scene detection in your browser · No uploads</span
+      ><a
+        href="https://github.com/Ghaaani/visionforge-ai/blob/main/README.fr.md"
+        >Guide en français ↗</a
+      >
+    </footer>
+    <div hidden id="toast" role="status"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
