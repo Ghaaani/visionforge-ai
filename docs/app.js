@@ -286,8 +286,8 @@ v.addEventListener("loadeddata", async () => {
       "This file has no picture that VisionForge can read. Try another video.";
     return;
   }
-  $("info").textContent =
-    `of ${clock(v.duration)}, ${v.videoWidth} × ${v.videoHeight}`;
+  $("info").innerHTML =
+    `of ${clock(v.duration)}<i>, ${v.videoWidth} × ${v.videoHeight}</i>`;
   $("mark").disabled = $("play").disabled = false;
   scan();
 });

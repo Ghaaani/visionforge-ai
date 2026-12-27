@@ -223,6 +223,9 @@ video {
   color: var(--soft);
   white-space: nowrap;
 }
+.time i {
+  font-style: normal;
+}
 .time b {
   color: var(--ink);
   font-size: 19px;
@@ -573,6 +576,9 @@ footer {
   }
   .time {
     white-space: normal;
+  }
+  .time i {
+    display: none;
   }
   .time span {
     display: block;
