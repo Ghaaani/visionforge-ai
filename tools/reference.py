@@ -46,6 +46,38 @@ def timecode(t):
     return f"{h:02}:{m:02}:{s:06.3f}"
 
 
+def score_names(videos, folder):
+    """One CSV name per video, even when two folders hold the same file name."""
+    names, used = [], set()
+    for video in videos:
+        relative = video.relative_to(folder).as_posix()
+        base = re.sub(r"[^\w.-]", "_", relative)[-100:]
+        name, n = base, 2
+        while name.lower() in used:
+            name, n = f"{base}_{n}", n + 1
+        used.add(name.lower())
+        names.append(name + ".csv")
+    return names
+
+
+def read_gray(path):
+    # cv2.imread cannot open accented or Arabic paths on Windows.
+    if not path.is_file():
+        raise FileNotFoundError(f"Image introuvable : {path}")
+    data = np.frombuffer(path.read_bytes(), np.uint8)
+    img = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE) if data.size else None
+    if img is None:
+        raise ValueError(f"Image illisible : {path}")
+    return img
+
+
+def write_image(path, img):
+    ok, data = cv2.imencode(path.suffix, img)
+    if not ok:
+        raise RuntimeError(f"Impossible d'enregistrer l'image : {path}")
+    path.write_bytes(data.tobytes())
+
+
 def extract_frame(video, seconds):
     cap = cv2.VideoCapture(str(video))
     cap.set(cv2.CAP_PROP_POS_MSEC, seconds * 1000)
@@ -65,7 +97,7 @@ def reference_from_video(video, seconds, output):
     x, y, w, h = map(int, roi)
     if w < 20 or h < 10:
         raise ValueError("Selection annulee ou trop petite.")
-    cv2.imwrite(str(output), frame[y : y + h, x : x + w])
+    write_image(output, frame[y : y + h, x : x + w])
     meta = {
         "reference_width": frame.shape[1],
         "reference_height": frame.shape[0],
@@ -83,9 +115,7 @@ def reference_from_video(video, seconds, output):
 
 
 def load_reference(template):
-    img = cv2.imread(str(template), cv2.IMREAD_GRAYSCALE)
-    if img is None:
-        raise FileNotFoundError(f"Image introuvable : {template}")
+    img = read_gray(template)
     config = template.with_suffix(".json")
     meta = json.loads(config.read_text(encoding="utf8")) if config.exists() else {}
     return img, meta
@@ -252,24 +282,26 @@ def main():
     reference, meta = load_reference(Path(args.template))
     rows = []
     summary = []
+    names = score_names(videos, folder)
     for index, video in enumerate(videos, 1):
-        print(f"[{index}/{len(videos)}] {video.name}", flush=True)
+        label = video.relative_to(folder).as_posix()
+        print(f"[{index}/{len(videos)}] {label}", flush=True)
         try:
             duration, intervals, observations = detect(
                 video, reference, meta, args.step, args.threshold
             )
             report_folder = dest / "scores"
             report_folder.mkdir(exist_ok=True)
-            with (
-                report_folder / (re.sub(r"[^\w.-]", "_", video.stem)[:100] + ".csv")
-            ).open("w", newline="", encoding="utf-8-sig") as f:
+            with (report_folder / names[index - 1]).open(
+                "w", newline="", encoding="utf-8-sig"
+            ) as f:
                 w = csv.writer(f, delimiter=";")
                 w.writerow(["secondes", "similarité"])
                 w.writerows(observations)
             for s, e, score in intervals:
                 rows.append(
                     dict(
-                        video=video.name,
+                        video=label,
                         debut_secondes=round(s, 2),
                         fin_secondes=round(e, 2),
                         debut=timecode(s),
@@ -281,7 +313,7 @@ def main():
                 )
             summary.append(
                 {
-                    "video": video.name,
+                    "video": label,
                     "duration": duration,
                     "detections": len(intervals),
                     "intervals": intervals,
@@ -289,7 +321,7 @@ def main():
             )
         except Exception as exc:
             print("   ERREUR :", exc, flush=True)
-            summary.append({"video": video.name, "error": str(exc)})
+            summary.append({"video": label, "error": str(exc)})
         export_reports(rows, dest)
         (dest / "resume.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf8"

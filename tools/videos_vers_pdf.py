@@ -44,6 +44,24 @@ def safe_name(name: str) -> str:
     return name[:150] or "video"
 
 
+def output_names(videos: list[Path], folder: Path) -> list[str]:
+    """Keep the video name, and add its folder when two videos share one."""
+    stems = [safe_name(v.stem).lower() for v in videos]
+    names, used = [], set()
+    for video, stem in zip(videos, stems):
+        base = safe_name(video.stem)
+        if stems.count(stem) > 1:
+            parts = video.relative_to(folder).parts
+            # The extension tells lesson.mp4 from lesson.mkv in one folder.
+            base = safe_name(" - ".join(parts)[-150:])
+        name, n = base, 2
+        while name.lower() in used:
+            name, n = f"{base} ({n})", n + 1
+        used.add(name.lower())
+        names.append(name)
+    return names
+
+
 def ascii_pdf(text: str) -> str:
     return (
         unicodedata.normalize("NFKD", text).encode("ascii", "replace").decode("ascii")
@@ -157,7 +175,9 @@ def pdf_from_images(
     pdf.save()
 
 
-def process_video(video_path: Path, output_dir: Path, args) -> tuple[int, Path | None]:
+def process_video(
+    video_path: Path, output_dir: Path, args, name: str
+) -> tuple[int, Path | None]:
     capture = cv2.VideoCapture(str(video_path))
     if not capture.isOpened():
         print(f"  [ERREUR] Fichier video illisible : {video_path.name}")
@@ -177,13 +197,13 @@ def process_video(video_path: Path, output_dir: Path, args) -> tuple[int, Path |
         return 0, None
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    pdf_path = output_dir / f"{safe_name(video_path.stem)}.pdf"
+    pdf_path = output_dir / f"{name}.pdf"
 
     # Un dossier temporaire est supprime automatiquement, sauf si on demande
     # explicitement la conservation des JPEG avec --garder-images.
     with tempfile.TemporaryDirectory(prefix="screens_video_") as tmp:
         images_dir = (
-            output_dir / "Images" / safe_name(video_path.stem)
+            output_dir / "Images" / name
             if args.garder_images
             else Path(tmp)
         )
@@ -388,10 +408,11 @@ def main() -> int:
 
     print(f"\n{len(videos)} video(s) detectee(s).\nPDF de sortie : {output_dir}\n")
     success, failed, total_pages = 0, 0, 0
+    names = output_names(videos, folder)
     for index, video in enumerate(videos, 1):
-        print(f"[{index}/{len(videos)}] {video.name}")
+        print(f"[{index}/{len(videos)}] {video.relative_to(folder)}")
         try:
-            num_pages, pdf_path = process_video(video, output_dir, args)
+            num_pages, pdf_path = process_video(video, output_dir, args, names[index - 1])
             if pdf_path:
                 success += 1
                 total_pages += num_pages
