@@ -101,12 +101,12 @@ function drawSheet() {
     list
       .map(
         (f, i) => `<li data-t="${f.t}">
-        <button class="shot" data-jump="${f.t}" aria-label="Go to ${clock(f.t, true)}, ${esc(f.label)}"><img src="${f.src}" alt=""><svg class="loop" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 9C48 3 112 2 148 7c7 24 7 52 2 75-38 6-98 7-141 1C3 60 4 30 14 5"/></svg></button>
+        <button class="shot" data-jump="${f.t}" aria-label="Go to ${clock(f.t, true)}, ${esc(f.label)}"><img src="${f.src}" alt=""><svg class="loop" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M9 7C48 2 112 1 153 5c4 25 4 56 1 80-40 3-106 4-148 1C2 60 3 30 10 3"/></svg></button>
         <div class="cap"><span class="no">${i + 1}</span><span class="tc">${clock(f.t, true)}</span><button class="out" data-del="${f.t}" aria-label="Remove frame ${i + 1}">Remove</button></div>
         <input maxlength="70" aria-label="Label for frame ${i + 1}" data-label="${f.t}" value="${esc(f.label)}"></li>`,
       )
       .join("") ||
-    `<li class="empty">${scanning ? "Looking for the first frame." : "No frames yet. Play the video and capture one."}</li>`;
+    `<li class="empty">${scanning ? "Looking for the first frame." : length() ? "No frames yet. Play the video and capture one." : "Frames will appear here."}</li>`;
   picked = "";
   follow();
 }
@@ -448,7 +448,11 @@ $("json").onclick = () => {
 $("print").onclick = () => window.print();
 
 /* ---------- start ---------- */
+$("mark").disabled = $("play").disabled = true;
+$("analyze").hidden = $("progress").hidden = true;
+$("hint").textContent = "Loading the sample video.";
 drawSheet();
+drawGraph();
 fetch("design.webm")
   .then((r) => {
     if (!r.ok) throw Error();

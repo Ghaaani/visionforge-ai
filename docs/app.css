@@ -262,7 +262,7 @@ video {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed var(--red);
+  border-top: 1px solid var(--red);
   pointer-events: none;
 }
 #head {
@@ -426,9 +426,9 @@ h2 {
 .loop path {
   fill: none;
   stroke: var(--red);
-  stroke-width: 3.5;
+  stroke-width: 2.1;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   opacity: 0;
@@ -455,7 +455,9 @@ h2 {
   min-height: 28px;
   padding: 0 4px;
   border: 0;
-  font: 450 13.5px "Archivo", sans-serif;
+  font:
+    450 13.5px "Archivo",
+    sans-serif;
   color: var(--soft);
   text-decoration: underline;
   text-decoration-color: var(--line-2);
