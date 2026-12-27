@@ -4,14 +4,14 @@
 
 Turn a recording into a printable, timestamped storyboard. Review the suggested cuts, label the frames that matter and export a shot list. The browser processes local media on your device.
 
-![VisionForge — desktop preview](preview.webp)
+![VisionForge — desktop preview](docs/preview.webp)
 
 ## Try it in a minute
 
 1. Let the bundled 16-second design lesson load. Select **Balance** to seek to 4 seconds.
-2. Rename the shot, remove another and use **Capture frame** to add a replacement.
-3. Save **JSON** for editing or **Print / PDF** for a visual handout. Export before rescanning.
-4. Choose **Open video** to try a local recording. Lower the threshold to detect subtler changes.
+2. Rename the shot, remove another and use **Capture this frame** to add a replacement. Removed frames can be brought back.
+3. Use **Save JSON** for editing or **Print or PDF** for a visual handout. Export before opening another video.
+4. Choose **Open video** or drop a file on the page to try a local recording. The graph shows how much the picture changes over time. Lower the threshold line to keep subtler changes. Your labels stay.
 
 ## How it works
 
@@ -59,7 +59,7 @@ python tests/smoke.py
 
 ## Scope and limitations
 
-The detector uses classical computer vision. It has no trained model, transcription or automatic redaction. Fast cuts can fall between samples. Camera motion can cause extra frames. A rescan replaces edits. Browser codec support varies. The optional desktop region picker requires a graphical environment and was not tested here.
+The detector uses classical computer vision. It has no trained model, transcription or automatic redaction. Fast cuts can fall between samples. Camera motion can cause extra frames. Opening another video replaces the storyboard. Browser codec support varies. The optional desktop region picker requires a graphical environment and was not tested here.
 
 ## Design reference
 

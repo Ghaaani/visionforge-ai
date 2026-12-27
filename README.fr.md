@@ -4,14 +4,14 @@
 
 Transformez un enregistrement en storyboard imprimable et horodaté. Vérifiez les changements proposés, nommez les images utiles et exportez la liste des plans. Votre vidéo reste sur votre appareil.
 
-![VisionForge — aperçu sur ordinateur](preview.webp)
+![VisionForge — aperçu sur ordinateur](docs/preview.webp)
 
 ## Prise en main rapide
 
 1. Attendez le chargement du cours de 16 secondes. Sélectionnez **Balance** pour aller à la quatrième seconde.
-2. Renommez le plan, retirez une image et utilisez **Capture frame** pour en ajouter une autre.
-3. Enregistrez le **JSON** ou choisissez **Print / PDF** pour imprimer les images. Exportez avant de relancer l’analyse.
-4. Avec **Open video**, ouvrez un enregistrement local. Baissez le seuil pour repérer les transitions discrètes.
+2. Renommez le plan, retirez une image et utilisez **Capture this frame** pour en ajouter une autre. Les images retirées peuvent être rétablies.
+3. **Save JSON** enregistre la liste et **Print or PDF** imprime les images. Exportez avant d’ouvrir une autre vidéo.
+4. Avec **Open video**, ouvrez un enregistrement local, ou déposez le fichier sur la page. Le graphique montre les changements de l’image au fil du temps. Baissez le seuil pour garder les transitions discrètes. Vos titres sont conservés.
 
 ## Fonctionnement
 
@@ -59,7 +59,7 @@ python tests/smoke.py
 
 ## Périmètre et limites
 
-Le détecteur utilise la vision classique, sans modèle entraîné, transcription ni masquage automatique. Des plans très courts peuvent échapper à la détection et les mouvements de caméra créer de faux positifs. Une nouvelle analyse remplace les modifications. Les codecs dépendent du navigateur. Le sélecteur de zone graphique facultatif reste à tester sur ordinateur.
+Le détecteur utilise la vision classique, sans modèle entraîné, transcription ni masquage automatique. Des plans très courts peuvent échapper à la détection et les mouvements de caméra créer de faux positifs. Ouvrir une autre vidéo remplace le storyboard. Les codecs dépendent du navigateur. Le sélecteur de zone graphique facultatif reste à tester sur ordinateur.
 
 ## Référence de conception
 
