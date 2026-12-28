@@ -6,11 +6,19 @@ Transformez un enregistrement en storyboard imprimable et horodaté. Vérifiez l
 
 ![VisionForge — aperçu sur ordinateur](docs/preview.webp)
 
+## Réalisé avec
+
+- **Langages :** HTML, CSS et JavaScript pour l’application web, Python pour les outils facultatifs
+- **Dans le navigateur :** modules ES, vidéo HTML, Canvas, Web Animations, Web Audio, presse-papiers et styles d’impression
+- **Outils Python :** OpenCV, NumPy, ReportLab et FFmpeg
+- **Tests et hébergement :** Playwright et GitHub Pages
+- **Compétences :** traitement vidéo, vision par ordinateur classique, dessin de données, mise en page pour l’impression
+
 ## Prise en main rapide
 
-1. Attendez le chargement du cours de 16 secondes. Sélectionnez **Balance** pour aller à la quatrième seconde.
+1. Attendez le chargement du cours de 16 secondes. Chaque image retenue passe de la vidéo au storyboard. Sélectionnez **Balance** pour aller à la quatrième seconde.
 2. Renommez le plan, retirez une image et utilisez **Capture this frame** pour en ajouter une autre. Les images retirées peuvent être rétablies.
-3. **Save JSON** enregistre la liste et **Print or PDF** imprime les images. Exportez avant d’ouvrir une autre vidéo.
+3. **Save JSON** enregistre la liste et **Print or PDF** imprime les images. **Copy chapters** copie les temps et les titres pour la description d’une vidéo. Exportez avant d’ouvrir une autre vidéo.
 4. Avec **Open video**, ouvrez un enregistrement local, ou déposez le fichier sur la page. Le graphique montre les changements de l’image au fil du temps. Baissez le seuil pour garder les transitions discrètes. Vos titres sont conservés.
 
 ## Fonctionnement

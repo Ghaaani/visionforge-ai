@@ -6,11 +6,19 @@ Turn a recording into a printable, timestamped storyboard. Review the suggested 
 
 ![VisionForge — desktop preview](docs/preview.webp)
 
+## Built with
+
+- **Languages:** HTML, CSS and JavaScript for the web app, Python for the optional tools
+- **In the browser:** ES modules, HTML video, Canvas, Web Animations, Web Audio, Clipboard and print styles
+- **Python tools:** OpenCV, NumPy, ReportLab and FFmpeg
+- **Testing and hosting:** Playwright and GitHub Pages
+- **Skills shown:** video processing, classical computer vision, data drawing, print design
+
 ## Try it in a minute
 
-1. Let the bundled 16-second design lesson load. Select **Balance** to seek to 4 seconds.
+1. Let the bundled 16-second design lesson load. Each frame it keeps flies from the video to the storyboard. Select **Balance** to seek to 4 seconds.
 2. Rename the shot, remove another and use **Capture this frame** to add a replacement. Removed frames can be brought back.
-3. Use **Save JSON** for editing or **Print or PDF** for a visual handout. Export before opening another video.
+3. Use **Save JSON** for editing or **Print or PDF** for a visual handout. **Copy chapters** gives the times and labels as text for a video description. Export before opening another video.
 4. Choose **Open video** or drop a file on the page to try a local recording. The graph shows how much the picture changes over time. Lower the threshold line to keep subtler changes. Your labels stay.
 
 ## How it works
