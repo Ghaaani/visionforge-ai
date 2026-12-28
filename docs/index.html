@@ -35,7 +35,7 @@
       <div class="brand">
         <img src="mark.svg" width="28" height="28" alt="" />VisionForge
       </div>
-      <h1 id="name">Design notes</h1>
+      <h1>Turn a video into a storyboard you can print</h1>
       <div class="actions">
         <a href="https://github.com/Ghaaani/visionforge-ai">GitHub</a>
         <button id="example" hidden>Back to the sample</button>
@@ -83,9 +83,13 @@
       </section>
       <section class="sheet" id="sheet" aria-label="Storyboard" tabindex="-1">
         <div class="title">
-          <h2>Storyboard</h2>
-          <span id="count" role="status"></span>
+          <div class="which">
+            <h2>Storyboard</h2>
+            <span id="count" role="status"></span>
+            <p id="name">Design notes</p>
+          </div>
           <button id="print">Print or PDF</button
+          ><button id="chapters">Copy chapters</button
           ><button id="json">Save JSON</button>
         </div>
         <ol id="scenes"></ol>

@@ -27,6 +27,7 @@ let removed = new Set(); // times the user took out
 let run = 0; // grows with each scan, so an old scan knows it is over
 let scanning = false;
 let picked = "";
+let shown = new Set(); // frames already on the sheet, so only a new one flies in
 
 /* ---------- time ---------- */
 const pad = (n) => String(n).padStart(2, "0");
@@ -93,7 +94,10 @@ function drawSheet() {
   const list = frames();
   $("count").textContent =
     list.length + (list.length === 1 ? " frame" : " frames");
-  $("print").disabled = $("json").disabled = !list.length;
+  $("print").disabled =
+    $("json").disabled =
+    $("chapters").disabled =
+      !list.length;
   $("restore").hidden = !removed.size;
   $("restore").textContent =
     `Bring back ${removed.size} removed ${removed.size === 1 ? "frame" : "frames"}`;
@@ -109,6 +113,34 @@ function drawSheet() {
     `<li class="empty">${scanning ? "Looking for the first frame." : length() ? "No frames yet. Play the video and capture one." : "Frames will appear here."}</li>`;
   picked = "";
   follow();
+  fly(list);
+}
+// A new frame leaves the video and lands in its place on the sheet.
+function fly(list) {
+  const fresh = list.filter((f) => !shown.has(f.t));
+  shown = new Set(list.map((f) => f.t));
+  // Many at once means the line moved. Then the frames just appear.
+  if (!fresh.length || fresh.length > 3) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const from = v.getBoundingClientRect();
+  for (const f of fresh) {
+    const img = document.querySelector(`[data-t="${f.t}"] img`);
+    const to = img?.getBoundingClientRect();
+    if (!to?.width || to.top > innerHeight || from.bottom < 0) continue;
+    const dx = from.left + from.width / 2 - to.left - to.width / 2;
+    const dy = from.top + from.height / 2 - to.top - to.height / 2;
+    img.animate(
+      [
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})`,
+          opacity: 0,
+        },
+        { opacity: 1, offset: 0.25 },
+        { transform: "none" },
+      ],
+      { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }
 }
 function drawGraph() {
   const n = samples.length;
@@ -257,6 +289,7 @@ function openClip(address, name) {
   isSample = address === sampleURL;
   samples = [];
   manual = [];
+  shown = new Set();
   labels = new Map();
   removed = new Set();
   $("example").hidden = isSample || !sampleURL;
@@ -349,6 +382,29 @@ $("sound").onclick = () => {
   $("sound").setAttribute("aria-pressed", !v.muted);
 };
 
+// Two soft clicks when you capture by hand, only while the sound is on.
+let audio;
+function shutter() {
+  if (v.muted) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume();
+    for (const at of [0, 0.07]) {
+      const t = audio.currentTime + at;
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = "square";
+      o.frequency.setValueAtTime(at ? 900 : 1500, t);
+      o.frequency.exponentialRampToValueAtTime(200, t + 0.03);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + 0.05);
+    }
+  } catch {}
+}
+
 const atX = (e) => {
   const box = $("graph").getBoundingClientRect();
   return (
@@ -403,6 +459,7 @@ $("mark").onclick = () => {
   if (frames().some((f) => Math.abs(f.t - t) < 0.05))
     return toast("This frame is already in the storyboard");
   manual.push({ t, src: picture(v) });
+  shutter();
   drawSheet();
   const input = document.querySelector(`[data-label="${t}"]`);
   input?.focus();
@@ -446,6 +503,31 @@ $("json").onclick = () => {
   toast(`${list.length} ${list.length === 1 ? "frame" : "frames"} saved`);
 };
 $("print").onclick = () => window.print();
+// One line per frame, the way a video description lists its chapters.
+$("chapters").onclick = async () => {
+  const list = frames();
+  const text = list.map((f) => `${clock(f.t)} ${f.label.trim()}`).join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(
+      `${list.length} ${list.length === 1 ? "chapter" : "chapters"} copied, ready for a video description`,
+    );
+  } catch {
+    let box = $("byhand");
+    if (!box) {
+      box = document.createElement("textarea");
+      box.id = "byhand";
+      box.readOnly = true;
+      box.setAttribute("aria-label", "Chapters to copy");
+      $("scenes").before(box);
+    }
+    box.rows = Math.min(10, list.length);
+    box.value = text;
+    box.focus();
+    box.select();
+    toast("Selected. Press Ctrl+C to copy.");
+  }
+};
 
 /* ---------- start ---------- */
 $("mark").disabled = $("play").disabled = true;
